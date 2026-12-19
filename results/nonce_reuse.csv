@@ -1,0 +1,3 @@
+cipher,xor_leak,recovered_other_plaintext,decrypt_ok
+AES-256-GCM,True,True,True
+AES-256-GCM-SIV,False,False,True

@@ -1,0 +1,4 @@
+cryptography>=44
+pandas>=2.0
+matplotlib>=3.8
+seaborn>=0.13

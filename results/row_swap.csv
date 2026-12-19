@@ -1,0 +1,3 @@
+cipher,original_decrypt_ok,swap_detected
+AES-256-GCM,True,True
+AES-256-GCM-SIV,True,True
