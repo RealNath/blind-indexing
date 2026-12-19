@@ -14,54 +14,109 @@ def save(fig, out_dir, name):
 
 def plot_baseline(results, out_dir):
     df = pd.read_csv(results / "baseline.csv")
-    fig, ax = plt.subplots(figsize=(6, 5))
-    sns.barplot(data=df, x="method", y="search_total_mean_ms", ax=ax)
-    ax.set_yscale("log")
-    ax.set_title("Search latency by method")
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    for ax, column, title in [
+        (axes[0, 0], "store_total_ms", "Total store time (ms)"),
+        (axes[0, 1], "db_mb", "Database size (MB)"),
+        (axes[1, 1], "bytes_per_row", "Storage per row (bytes)"),
+    ]:
+        sns.barplot(data=df, x="method", y=column, ax=ax)
+        ax.set_title(title)
+    melted = df.melt(
+        id_vars="method",
+        value_vars=[
+            "search_total_mean_ms",
+            "search_total_median_ms",
+            "search_total_p95_ms",
+            "search_crypto_mean_ms",
+        ],
+        var_name="metric",
+        value_name="ms",
+    )
+    sns.barplot(data=melted, x="method", y="ms", hue="metric", ax=axes[1, 0])
+    axes[1, 0].set_yscale("log")
+    axes[1, 0].set_title("Search latency (ms, log scale)")
+    axes[1, 0].legend(fontsize="small", loc="upper left")
     save(fig, out_dir, "baseline_latency.png")
 
 def plot_truncation(results, out_dir):
     df = pd.read_csv(results / "truncation.csv")
-    fig, axes = plt.subplots(1, 2)
-    sns.barplot(data=df, x="bits", y="avg_candidates", ax=axes[0])
-    axes[0].set_yscale("log")
-    axes[0].set_title("Candidates per query")
-    sns.barplot(data=df, x="bits", y="search_total_mean_ms", ax=axes[1])
-    axes[1].set_title("Search latency (ms)")
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+
+    candidates = df.melt(
+        id_vars="bits",
+        value_vars=["avg_candidates", "expected_candidates", "avg_false_positives"],
+        var_name="metric",
+        value_name="value",
+    )
+    sns.barplot(data=candidates, x="bits", y="value", hue="metric", ax=axes[0, 0])
+    axes[0, 0].set_yscale("log")
+    axes[0, 0].set_title("Candidates per query")
+    axes[0, 0].legend(loc="upper right")
+
+    latency = df.melt(
+        id_vars="bits",
+        value_vars=["search_total_mean_ms", "search_crypto_mean_ms"],
+        var_name="metric",
+        value_name="ms",
+    )
+    sns.barplot(data=latency, x="bits", y="ms", hue="metric", ax=axes[0, 1])
+    axes[0, 1].set_title("Search latency (ms)")
+    axes[0, 1].legend(loc="upper right")
+
+    sns.barplot(data=df, x="bits", y="db_mb", ax=axes[1, 0])
+    axes[1, 0].set_title("Database size (MB)")
+
+    sns.barplot(data=df, x="bits", y="false_positive_ratio", ax=axes[1, 1])
+    axes[1, 1].set_title("False positive ratio")
+
     save(fig, out_dir, "truncation.png")
 
 def plot_hash(results, out_dir):
     df = pd.read_csv(results / "hash.csv")
-    fig, axes = plt.subplots(
-        1, 2, figsize=(9, 5)
-    )
-    sns.barplot(data=df, x="index_function", y="hashes_per_sec", ax=axes[0])
-    axes[0].set_yscale("log")
-    axes[0].set_title("Index hashing rate")
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+    sns.barplot(data=df, x="index_function", y="hashes_per_sec", ax=axes[0, 0])
+    axes[0, 0].set_yscale("log")
+    axes[0, 0].set_title("Index hashing rate")
     melted = df.melt(
         id_vars="index_function",
-        value_vars=["store_mean_ms", "search_total_mean_ms"],
+        value_vars=[
+            "store_mean_ms",
+            "search_total_mean_ms",
+            "search_crypto_mean_ms",
+        ],
         var_name="metric",
         value_name="ms",
     )
-    sns.barplot(data=melted, x="index_function", y="ms", hue="metric", ax=axes[1])
-    axes[1].set_yscale("log")
-    axes[1].legend(fontsize="small", loc="upper left")
-    axes[1].set_title("Store and search latency (ms)")
+    sns.barplot(data=melted, x="index_function", y="ms", hue="metric", ax=axes[0, 1])
+    axes[0, 1].set_yscale("log")
+    axes[0, 1].legend(loc="upper left")
+    axes[0, 1].set_title("Store and search latency (ms)")
+    sns.barplot(data=df, x="index_function", y="db_mb", ax=axes[1, 0])
+    axes[1, 0].set_title("Database size (MB)")
+    axes[1, 1].set_visible(False)
     save(fig, out_dir, "hash.png")
 
 def plot_aead(results, out_dir):
     df = pd.read_csv(results / "aead.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4))
     melted = df.melt(
         id_vars="cipher",
-        value_vars=["store_mean_ms", "search_total_mean_ms"],
+        value_vars=[
+            "store_mean_ms",
+            "search_total_mean_ms",
+            "search_crypto_mean_ms",
+        ],
         var_name="metric",
         value_name="ms",
     )
-    ax = sns.barplot(data=melted, x="cipher", y="ms", hue="metric")
-    ax.set_ylim(0, melted["ms"].max() * 1.25)
-    ax.set_title("AEAD store and search latency (ms)")
-    save(ax.figure, out_dir, "aead.png")
+    sns.barplot(data=melted, x="cipher", y="ms", hue="metric", ax=axes[0])
+    axes[0].set_ylim(0, melted["ms"].max() * 1.25)
+    axes[0].legend(fontsize="small")
+    axes[0].set_title("AEAD store and search latency (ms)")
+    sns.barplot(data=df, x="cipher", y="db_mb", ax=axes[1])
+    axes[1].set_title("Database size (MB)")
+    save(fig, out_dir, "aead.png")
 
 def plot_checks(results, filename, title, output_name, out_dir):
     df = pd.read_csv(results / filename).set_index("cipher")
