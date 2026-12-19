@@ -32,7 +32,7 @@ def main():
         help="experiment to run",
     )
     parser.add_argument(
-        "--rows", type=int, default=2000,
+        "--rows", type=int, default=50000,
         help="dataset rows"
     )
     parser.add_argument(

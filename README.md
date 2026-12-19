@@ -35,7 +35,7 @@ Plots are saved to `--out-dir` (default is `results/plots/`).
 ## Options
 | Option | Default | Description |
 | --- | --- | --- |
-| `--rows` | `2000` | Number of synthetic dataset rows |
+| `--rows` | `50000` | Number of synthetic dataset rows |
 | `--queries` | `100` | Queries per experiment |
 | `--bits` | - | Comma-separated truncation sizes for the truncation experiment<br>Example: `8,12,16,24` |
 | `--hash-rows` | `200` | Rows used to compare HMAC-SHA256 and Argon2id |
